@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    ports:
+      - "8000:8000"
+
+  locust-master:
+    image: locustio/locust
+    ports:
+      - "8089:8089"
+    volumes:
+      - ./locust_tests:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --master -H http://app:8000
+    depends_on:
+      - app
+
+  locust-worker:
+    image: locustio/locust
+    volumes:
+      - ./locust_tests:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --worker --master-host locust-master
+    depends_on:
+      - locust-master
